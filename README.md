@@ -28,7 +28,11 @@ Json Toolkit is an extension plug-in for processing Json data. It includes forma
   - `Json Toolkit: Unescape Json`: Remove escaped Json string
   - `Json Toolkit: Json to Unicode Escaped`: Convert Json to Unicode characters
   - `Json Toolkit: Unicode Escaped to Json`: Convert Unicode to Json characters
-  - `Json Toolkit: Sort Json By Key`: Sort by Json Key
+  - `Json Toolkit: Sort Json by Keys`: Sort object keys recursively
+
+### Editor Context Menu
+
+Right-click in a supported editor (`json`, `jsonc`, `plaintext`, `markdown`, or `.json`/`.txt`/`.md` files) and choose an action from the **Json Toolkit** submenu.
 
 ## Installation
 
@@ -36,5 +40,5 @@ Install this extension from the Visual Studio Code Marketplace or by searching f
 
 ## License
 
-This extension is licensed under the [MIT License](https://github.com/taweesas/json-parser/blob/HEAD/LICENSE.md).
+This extension is licensed under the [MIT License](LICENSE).
 

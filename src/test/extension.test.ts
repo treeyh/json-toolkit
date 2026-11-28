@@ -1,15 +1,20 @@
 import * as assert from 'assert';
-
-// You can import and use all API from the 'vscode' module
-// as well as import your extension to test it
 import * as vscode from 'vscode';
-// import * as myExtension from '../../extension';
+import { COMMAND_IDS } from '../commands';
 
 suite('Extension Test Suite', () => {
-	vscode.window.showInformationMessage('Start all tests.');
+	test('registers all json-toolkit commands after activation', async () => {
+		const extension = vscode.extensions.getExtension('Treeyh.json-toolkit');
+		assert.ok(extension, 'Extension Treeyh.json-toolkit should be loaded');
 
-	test('Sample test', () => {
-		assert.strictEqual(-1, [1, 2, 3].indexOf(5));
-		assert.strictEqual(-1, [1, 2, 3].indexOf(0));
+		await extension.activate();
+		const registeredCommands = await vscode.commands.getCommands(true);
+
+		for (const commandId of Object.values(COMMAND_IDS)) {
+			assert.ok(
+				registeredCommands.includes(commandId),
+				`Expected command ${commandId} to be registered`,
+			);
+		}
 	});
 });
