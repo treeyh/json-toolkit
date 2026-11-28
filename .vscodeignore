@@ -1,8 +1,13 @@
 .vscode/**
 .vscode-test/**
 src/**
+out/test/**
+~/**
 .gitignore
+.npmrc
 .yarnrc
+pnpm-lock.yaml
+README_zh-CN.md
 vsc-extension-quickstart.md
 **/tsconfig.json
 **/eslint.config.mjs

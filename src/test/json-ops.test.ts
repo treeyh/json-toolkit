@@ -16,6 +16,14 @@ suite('json-ops', () => {
 			assert.strictEqual(ops.prettify('null'), 'null');
 		});
 
+		test('formats object with custom space indentation', () => {
+			assert.strictEqual(ops.prettify('{"b":1,"a":2}', 2), '{\n  "b": 1,\n  "a": 2\n}');
+		});
+
+		test('formats object with tab indentation', () => {
+			assert.strictEqual(ops.prettify('{"b":1}', '\t'), '{\n\t"b": 1\n}');
+		});
+
 		test('throws for invalid json', () => {
 			assert.throws(() => ops.prettify('{]'));
 		});
@@ -74,8 +82,33 @@ suite('json-ops', () => {
 			assert.strictEqual(ops.unescape('"{\\"text\\":\\"line1\\\\n中文\\"}"'), '{"text":"line1\\n中文"}');
 		});
 
+		test('unescapes bare object content with surrounding whitespace', () => {
+			assert.strictEqual(ops.unescape('  {\\"a\\":1}\n'), '{"a":1}');
+		});
+
+		test('unescapes bare array content with surrounding whitespace', () => {
+			assert.strictEqual(ops.unescape('\n[{\\"a\\":1}]  '), '[{"a":1}]');
+		});
+
+		test('round-trips escaped json string literal', () => {
+			assert.strictEqual(ops.unescape(ops.escape('"hello"')), '"hello"');
+		});
+
 		test('throws when parsed value is not a string', () => {
 			assert.throws(() => ops.unescape('123'), /Unescaped value is not a string/);
+		});
+
+		test('throws not-a-string error for plain json object', () => {
+			assert.throws(() => ops.unescape('{"a":1}'), /Unescaped value is not a string/);
+		});
+
+		test('throws not-a-string error for empty json object and array', () => {
+			assert.throws(() => ops.unescape('{}'), /Unescaped value is not a string/);
+			assert.throws(() => ops.unescape('[]'), /Unescaped value is not a string/);
+		});
+
+		test('throws for invalid unescaped object-like text', () => {
+			assert.throws(() => ops.unescape('{a: 1}'));
 		});
 
 		test('throws for invalid json string literal', () => {
@@ -142,8 +175,30 @@ suite('json-ops', () => {
 			assert.strictEqual(ops.sortByKey('{"a":1,"b":2}'), '{\n    "a": 1,\n    "b": 2\n}');
 		});
 
+		test('sorts mixed-case keys deterministically by code point', () => {
+			assert.strictEqual(ops.sortByKey('{"a":1,"B":2,"A":3}'), '{\n    "A": 3,\n    "B": 2,\n    "a": 1\n}');
+		});
+
+		test('supports custom indentation', () => {
+			assert.strictEqual(ops.sortByKey('{"b":1,"a":2}', 2), '{\n  "a": 2,\n  "b": 1\n}');
+		});
+
 		test('throws for invalid json', () => {
 			assert.throws(() => ops.sortByKey('{]'));
+		});
+	});
+
+	suite('validateJson', () => {
+		test('returns valid result for valid json', () => {
+			assert.deepStrictEqual(ops.validateJson('{"a":1}'), { valid: true });
+		});
+
+		test('returns error message for invalid json', () => {
+			const result = ops.validateJson('{"a":}');
+			assert.strictEqual(result.valid, false);
+			if (!result.valid) {
+				assert.ok(result.error.length > 0);
+			}
 		});
 	});
 
